@@ -1,0 +1,9 @@
+{
+  "fee_rate": 0.0003,
+  "sync_hour": 15,
+  "sync_minute": 30,
+  "llm_provider": "mimo",
+  "llm_base_url": "https://api.xiaomimimo.com/v1",
+  "llm_api_key": "",
+  "llm_model": "mimo-v2.5-pro"
+}

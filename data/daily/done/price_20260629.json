@@ -1,0 +1,9 @@
+[
+  {"stock_code": "601138", "trade_date": "2026-06-29", "close_price": 69.61},
+  {"stock_code": "600584", "trade_date": "2026-06-29", "close_price": 103.25},
+  {"stock_code": "000880", "trade_date": "2026-06-29", "close_price": 21.98},
+  {"stock_code": "000938", "trade_date": "2026-06-29", "close_price": 26.24},
+  {"stock_code": "002156", "trade_date": "2026-06-29", "close_price": 72.58},
+  {"stock_code": "600206", "trade_date": "2026-06-29", "close_price": 66.27},
+  {"stock_code": "513130", "trade_date": "2026-06-29", "close_price": 0.553}
+]

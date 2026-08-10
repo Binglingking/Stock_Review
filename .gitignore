@@ -1,0 +1,41 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# IDE
+.idea/
+*.iml
+
+# Node / Frontend
+node_modules/
+dist/
+build/
+*.log
+vite.config.js.timestamp-*.mjs
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment / Secrets
+.env
+.env.local
+*.key
+*.pem
+
+# Data / Outputs
+data/raw/
+data/cache/
+data/output/
+*.db
+*.sqlite3
+
+# WorkBuddy local data
+.workbuddy/

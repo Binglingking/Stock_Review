@@ -1,0 +1,182 @@
+[
+  {
+    "stock_code": "601700",
+    "stock_name": "风范股份",
+    "action": "buy",
+    "trade_date": "2025-03-01",
+    "price": 5.5,
+    "quantity": 500,
+    "fee": 5.5,
+    "note": "建仓"
+  },
+  {
+    "stock_code": "002366",
+    "stock_name": "融发核电",
+    "action": "buy",
+    "trade_date": "2025-03-10",
+    "price": 5.8,
+    "quantity": 900,
+    "fee": 10.44,
+    "note": "建仓"
+  },
+  {
+    "stock_code": "603259",
+    "stock_name": "药明康德",
+    "action": "buy",
+    "trade_date": "2025-03-15",
+    "price": 108.28,
+    "quantity": 100,
+    "fee": 21.66,
+    "note": "建仓"
+  },
+  {
+    "stock_code": "603887",
+    "stock_name": "城地香江",
+    "action": "buy",
+    "trade_date": "2025-04-10",
+    "price": 17.67,
+    "quantity": 500,
+    "fee": 17.67,
+    "note": "建仓"
+  },
+  {
+    "stock_code": "601138",
+    "stock_name": "工业富联",
+    "action": "buy",
+    "trade_date": "2025-05-15",
+    "price": 75.5,
+    "quantity": 200,
+    "fee": 30.2,
+    "note": "底仓建仓"
+  },
+  {
+    "stock_code": "000063",
+    "stock_name": "中兴通讯",
+    "action": "buy",
+    "trade_date": "2025-06-01",
+    "price": 36.5,
+    "quantity": 300,
+    "fee": 21.9,
+    "note": "建仓"
+  },
+  {
+    "stock_code": "600584",
+    "stock_name": "长电科技",
+    "action": "buy",
+    "trade_date": "2025-06-10",
+    "price": 85.88,
+    "quantity": 100,
+    "fee": 17.18,
+    "note": "底仓建仓"
+  },
+  {
+    "stock_code": "000880",
+    "stock_name": "潍柴重机",
+    "action": "buy",
+    "trade_date": "2025-07-20",
+    "price": 25.46,
+    "quantity": 200,
+    "fee": 10.18,
+    "note": "底仓建仓"
+  },
+  {
+    "stock_code": "000938",
+    "stock_name": "紫光股份",
+    "action": "buy",
+    "trade_date": "2025-08-05",
+    "price": 27.81,
+    "quantity": 400,
+    "fee": 22.25,
+    "note": "底仓建仓"
+  },
+  {
+    "stock_code": "002156",
+    "stock_name": "通富微电",
+    "action": "buy",
+    "trade_date": "2025-09-12",
+    "price": 63.1,
+    "quantity": 100,
+    "fee": 12.62,
+    "note": "首次建仓"
+  },
+  {
+    "stock_code": "513130",
+    "stock_name": "恒生科技ETF",
+    "action": "buy",
+    "trade_date": "2025-10-08",
+    "price": 0.639,
+    "quantity": 5400,
+    "fee": 8.63,
+    "note": "ETF底仓"
+  },
+  {
+    "stock_code": "002366",
+    "stock_name": "融发核电",
+    "action": "sell",
+    "trade_date": "2026-04-18",
+    "price": 5.65,
+    "quantity": 900,
+    "fee": 10.17,
+    "note": "止损清仓"
+  },
+  {
+    "stock_code": "601700",
+    "stock_name": "风范股份",
+    "action": "sell",
+    "trade_date": "2026-04-18",
+    "price": 5.33,
+    "quantity": 500,
+    "fee": 5.33,
+    "note": "止损清仓"
+  },
+  {
+    "stock_code": "603259",
+    "stock_name": "药明康德",
+    "action": "sell",
+    "trade_date": "2026-05-06",
+    "price": 105.0,
+    "quantity": 100,
+    "fee": 21.0,
+    "note": "节前清仓"
+  },
+  {
+    "stock_code": "603887",
+    "stock_name": "城地香江",
+    "action": "sell",
+    "trade_date": "2026-05-06",
+    "price": 16.8,
+    "quantity": 500,
+    "fee": 16.8,
+    "note": "清仓止损"
+  },
+  {
+    "stock_code": "002156",
+    "stock_name": "通富微电",
+    "action": "buy",
+    "trade_date": "2026-06-17",
+    "price": 68.5,
+    "quantity": 100,
+    "fee": 13.7,
+    "note": "加仓100股"
+  },
+  {
+    "stock_code": "600206",
+    "stock_name": "有研新材",
+    "action": "buy",
+    "trade_date": "2026-06-24",
+    "price": 51.76,
+    "quantity": 100,
+    "fee": 10.35,
+    "note": "新建仓"
+  },
+  {
+    "stock_code": "000063",
+    "stock_name": "中兴通讯",
+    "action": "sell",
+    "trade_date": "2026-06-26",
+    "price": 35.88,
+    "quantity": 300,
+    "fee": 21.53,
+    "note": "清仓"
+  }
+]

@@ -1,0 +1,67 @@
+[
+  {
+    "pool_type": "funnel",
+    "stock_code": "601138",
+    "stock_name": "工业富联",
+    "add_date": "2026-06-29",
+    "add_price": 69.61,
+    "predict_direction": "up",
+    "target_price": 80.0,
+    "stop_price": 65.0,
+    "confidence": 4,
+    "tags": "AI算力,封测,CPO",
+    "reason": "6/29 RSI=23超卖反弹预期，花旗苹果采购长鑫存储利好封测板块，康宁Glass Bridge打通CPO量产"
+  },
+  {
+    "pool_type": "funnel",
+    "stock_code": "600584",
+    "stock_name": "长电科技",
+    "add_date": "2026-06-29",
+    "add_price": 103.25,
+    "predict_direction": "up",
+    "target_price": 115.0,
+    "stop_price": 95.0,
+    "confidence": 5,
+    "tags": "封测龙头,筹码集中,趋势",
+    "reason": "股东户数-12.7%主力吸筹，午后暴力拉升+7.6%，95元止盈线安全"
+  },
+  {
+    "pool_type": "funnel",
+    "stock_code": "600206",
+    "stock_name": "有研新材",
+    "add_date": "2026-06-29",
+    "add_price": 66.27,
+    "predict_direction": "up",
+    "target_price": 75.0,
+    "stop_price": 56.66,
+    "confidence": 3,
+    "tags": "央企,磷化铟,高纯铟",
+    "reason": "两天累涨+18.2% RSI=100极度超买，短期注意回调，MA5(56.66)为移动止盈线"
+  },
+  {
+    "pool_type": "funnel",
+    "stock_code": "002156",
+    "stock_name": "通富微电",
+    "add_date": "2026-06-29",
+    "add_price": 72.58,
+    "predict_direction": "up",
+    "target_price": 82.0,
+    "stop_price": 66.4,
+    "confidence": 4,
+    "tags": "封测,AMD产业链,浮盈",
+    "reason": "午后从68.78拉至72.58，浮盈+15%，大基金减持已消化"
+  },
+  {
+    "pool_type": "watch",
+    "stock_code": "000938",
+    "stock_name": "紫光股份",
+    "add_date": "2026-06-29",
+    "add_price": 26.24,
+    "predict_direction": "shock",
+    "target_price": 30.0,
+    "stop_price": 25.6,
+    "confidence": 3,
+    "tags": "AI服务器,ICT",
+    "reason": "6/29 -9.76%接近跌停后回拉，25.6止损线暂守，关注次日走势"
+  }
+]

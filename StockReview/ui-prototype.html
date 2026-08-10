@@ -1,0 +1,2524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>StockReview · 个人股票决策复盘系统</title>
+<style>
+/* ========== CSS Variables & Design Tokens ========== */
+:root {
+  --bg-root: #F5F7FA;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #F8FAFC;
+  --bg-nav: #FFFFFF;
+  --bg-tab-active: #EFF6FF;
+  --bg-input: #F1F5F9;
+  --bg-badge-up: #FEF2F2;
+  --bg-badge-down: #ECFDF5;
+  --bg-badge-neutral: #F0F9FF;
+  --bg-fab: #1E40AF;
+  --bg-skeleton: #E2E8F0;
+
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #94A3B8;
+  --text-on-primary: #FFFFFF;
+  --text-on-fab: #FFFFFF;
+  --text-up: #DC2626;
+  --text-down: #16A34A;
+  --text-neutral: #2563EB;
+
+  --color-primary: #1E40AF;
+  --color-primary-light: #3B82F6;
+  --color-primary-soft: #DBEAFE;
+  --color-accent: #06B6D4;
+  --color-accent-soft: #E0F2FE;
+  --color-up: #EF4444;
+  --color-up-soft: #FEE2E2;
+  --color-down: #22C55E;
+  --color-down-soft: #DCFCE7;
+  --color-warning: #F59E0B;
+  --color-warning-soft: #FEF3C7;
+  --color-success: #10B981;
+
+  --border: #E2E8F0;
+  --border-light: #F1F5F9;
+  --border-focus: #3B82F6;
+
+  --shadow-sm: 0 1px 2px rgba(15,23,42,0.04);
+  --shadow-md: 0 2px 8px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04);
+  --shadow-lg: 0 4px 16px rgba(15,23,42,0.08), 0 2px 4px rgba(15,23,42,0.04);
+  --shadow-xl: 0 8px 32px rgba(15,23,42,0.12), 0 2px 8px rgba(15,23,42,0.06);
+  --shadow-fab: 0 4px 12px rgba(30,64,175,0.3);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 999px;
+
+  --font-display: 'Geist', 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Geist', 'SF Pro Text', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'Geist Mono', 'SF Mono', 'Menlo', monospace;
+  --font-cn: 'PingFang SC', 'Noto Sans SC', sans-serif;
+
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 20px;
+  --spacing-2xl: 24px;
+  --spacing-3xl: 32px;
+
+  --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+
+  --z-nav: 100;
+  --z-fab: 90;
+  --z-modal: 200;
+  --z-toast: 300;
+}
+
+/* ========== Reset & Base ========== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  font-family: var(--font-body), var(--font-cn);
+  background: var(--bg-root);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow: hidden;
+  height: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== App Shell ========== */
+.app-shell {
+  max-width: 430px;
+  height: 100vh;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-root);
+}
+
+/* ========== Bottom Navigation ========== */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 430px;
+  width: 100%;
+  height: 64px;
+  background: var(--bg-nav);
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  z-index: var(--z-nav);
+  padding: 0 8px;
+  box-shadow: 0 -2px 12px rgba(15,23,42,0.04);
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 16px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  border-radius: var(--radius-md);
+  position: relative;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nav-item .nav-icon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+
+.nav-item .nav-icon svg {
+  width: 22px;
+  height: 22px;
+  stroke: var(--text-muted);
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: all var(--transition-fast);
+}
+
+.nav-item .nav-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 500;
+  transition: all var(--transition-fast);
+  letter-spacing: 0.02em;
+}
+
+.nav-item.active .nav-icon svg {
+  stroke: var(--color-primary);
+  stroke-width: 2;
+}
+
+.nav-item.active .nav-label {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 3px;
+  background: var(--color-primary);
+  border-radius: 0 0 3px 3px;
+}
+
+.nav-item:active {
+  transform: scale(0.92);
+}
+
+/* ========== Page Container ========== */
+.pages-wrapper {
+  height: calc(100vh - 64px);
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  position: relative;
+}
+
+.page {
+  display: none;
+  padding: var(--spacing-lg);
+  padding-bottom: var(--spacing-2xl);
+  animation: fadeIn var(--transition-normal);
+}
+
+.page.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ========== Page Header ========== */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+}
+
+.page-title {
+  font-family: var(--font-display), var(--font-cn);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.page-subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.header-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.header-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.header-btn:active {
+  transform: scale(0.92);
+  background: var(--bg-card-hover);
+}
+
+.header-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke: var(--text-secondary);
+  fill: none;
+  stroke-width: 1.8;
+}
+
+/* ========== Stat Cards (Bento Grid) ========== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-xl);
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  transition: all var(--transition-normal);
+  cursor: pointer;
+}
+
+.stat-card:active {
+  transform: scale(0.97);
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 60px;
+  height: 60px;
+  border-radius: 0 0 var(--radius-lg) 0;
+  opacity: 0.06;
+  transition: opacity var(--transition-normal);
+}
+
+.stat-card:hover::after { opacity: 0.1; }
+
+.stat-card.card-asset::after { background: var(--color-primary); }
+.stat-card.card-today::after { background: var(--color-up); }
+.stat-card.card-winrate::after { background: var(--color-success); }
+.stat-card.card-tracking::after { background: var(--color-accent); }
+
+.stat-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--spacing-sm);
+}
+
+.stat-icon svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stat-icon.icon-blue { background: var(--color-primary-soft); }
+.stat-icon.icon-blue svg { stroke: var(--color-primary); }
+.stat-icon.icon-red { background: var(--color-up-soft); }
+.stat-icon.icon-red svg { stroke: var(--color-up); }
+.stat-icon.icon-green { background: var(--color-down-soft); }
+.stat-icon.icon-green svg { stroke: var(--color-down); }
+.stat-icon.icon-cyan { background: var(--color-accent-soft); }
+.stat-icon.icon-cyan svg { stroke: var(--color-accent); }
+
+.stat-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.stat-value {
+  font-family: var(--font-mono), var(--font-cn);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  margin-top: 2px;
+}
+
+.stat-change {
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+}
+
+.stat-change.up {
+  color: var(--text-up);
+  background: var(--bg-badge-up);
+}
+
+.stat-change.down {
+  color: var(--text-down);
+  background: var(--bg-badge-down);
+}
+
+/* ========== Section Header ========== */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-md);
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.section-action {
+  font-size: 13px;
+  color: var(--color-primary);
+  cursor: pointer;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: all var(--transition-fast);
+}
+
+.section-action:active { opacity: 0.6; }
+
+/* ========== Chart Placeholder ========== */
+.chart-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  border: 1px solid var(--border);
+  margin-bottom: var(--spacing-xl);
+  overflow: hidden;
+}
+
+.chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-md);
+}
+
+.chart-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.chart-legend {
+  display: flex;
+  gap: var(--spacing-md);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+}
+
+.chart-body {
+  height: 180px;
+  position: relative;
+  display: flex;
+  align-items: end;
+  gap: var(--spacing-sm);
+  padding: 0 4px;
+}
+
+.bar-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.bar-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.bar-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: center;
+  width: 100%;
+}
+
+.bar {
+  width: 16px;
+  border-radius: 3px 3px 0 0;
+  transition: all var(--transition-normal);
+  position: relative;
+  cursor: pointer;
+}
+
+.bar:hover { opacity: 0.8; transform: scaleY(1.02); }
+.bar:active { transform: scaleY(0.98); }
+
+.bar-value {
+  font-size: 9px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+/* ========== Ranking Cards ========== */
+.rank-list {
+  display: flex;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-xl);
+}
+
+.rank-card {
+  flex: 1;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  border: 1px solid var(--border);
+}
+
+.rank-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) 0;
+}
+
+.rank-item:not(:last-child) {
+  border-bottom: 1px solid var(--border-light);
+}
+
+.rank-num {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+}
+
+.rank-num.top1 { background: var(--color-primary-soft); color: var(--color-primary); }
+.rank-num.top2 { background: var(--color-accent-soft); color: var(--color-accent); }
+
+.rank-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  flex: 1;
+}
+
+.rank-return {
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+
+.rank-return.up { color: var(--text-up); }
+.rank-return.down { color: var(--text-down); }
+
+/* ========== Tabs ========== */
+.tab-bar {
+  display: flex;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 4px;
+  border: 1px solid var(--border);
+  margin-bottom: var(--spacing-lg);
+  position: relative;
+}
+
+.tab-item {
+  flex: 1;
+  padding: 10px 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+  user-select: none;
+  position: relative;
+  z-index: 2;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tab-item.active {
+  color: var(--color-primary);
+  font-weight: 600;
+  background: var(--bg-tab-active);
+}
+
+.tab-item:active { transform: scale(0.96); }
+
+.tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  font-size: 10px;
+  font-weight: 600;
+  margin-left: 4px;
+  background: var(--bg-input);
+  color: var(--text-muted);
+}
+
+.tab-item.active .tab-count {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+/* ========== Stock Table ========== */
+.stock-table {
+  width: 100%;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.stock-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  padding: var(--spacing-md) var(--spacing-lg);
+  align-items: center;
+  gap: var(--spacing-md);
+  transition: background var(--transition-fast);
+  cursor: pointer;
+  position: relative;
+}
+
+.stock-row:not(:last-child) {
+  border-bottom: 1px solid var(--border-light);
+}
+
+.stock-row:active {
+  background: var(--bg-card-hover);
+}
+
+.stock-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.stock-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stock-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.stock-code {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.stock-tags {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.tag {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.tag-trend { background: #DBEAFE; color: #2563EB; }
+.tag-money { background: #FEF3C7; color: #D97706; }
+.tag-sector { background: #E0F2FE; color: #0284C7; }
+.tag-theme { background: #FCE7F3; color: #DB2777; }
+.tag-confidence { background: var(--bg-input); color: var(--text-secondary); }
+
+.stock-prices {
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  gap: 2px;
+}
+
+.stock-current {
+  font-size: 15px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+
+.stock-current.up { color: var(--text-up); }
+.stock-current.down { color: var(--text-down); }
+.stock-current.neutral { color: var(--text-neutral); }
+
+.stock-change {
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+}
+
+.stock-change.up { color: var(--text-up); background: var(--bg-badge-up); }
+.stock-change.down { color: var(--text-down); background: var(--bg-badge-down); }
+.stock-change.neutral { color: var(--text-neutral); background: var(--bg-badge-neutral); }
+
+.stock-hits {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.hit-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+}
+
+.hit-badge.hit { background: var(--color-down-soft); }
+.hit-badge.miss { background: var(--color-up-soft); }
+.hit-badge.pending { background: var(--bg-input); }
+
+.hit-label {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* ========== Confidence Stars ========== */
+.confidence-stars {
+  display: flex;
+  gap: 2px;
+}
+
+.star {
+  width: 14px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.star svg {
+  width: 12px;
+  height: 12px;
+}
+
+.star.filled svg { fill: var(--color-warning); stroke: var(--color-warning); }
+.star.empty svg { fill: none; stroke: var(--text-muted); }
+
+/* ========== Holdings Section ========== */
+.holding-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  border: 1px solid var(--border);
+  margin-bottom: var(--spacing-md);
+  transition: all var(--transition-normal);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.holding-card:active {
+  transform: scale(0.98);
+  box-shadow: var(--shadow-sm);
+}
+
+.holding-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-md);
+}
+
+.holding-stock {
+  display: flex;
+  flex-direction: column;
+}
+
+.holding-stock-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.holding-stock-code {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.holding-pnl {
+  text-align: right;
+}
+
+.holding-pnl-value {
+  font-size: 18px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+
+.holding-pnl-value.up { color: var(--text-up); }
+.holding-pnl-value.down { color: var(--text-down); }
+
+.holding-pnl-rate {
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+
+.holding-pnl-rate.up { color: var(--text-up); }
+.holding-pnl-rate.down { color: var(--text-down); }
+
+.holding-details {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-sm);
+}
+
+.holding-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.holding-detail-label {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.holding-detail-value {
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+}
+
+/* ========== Sell Tag (趣味标签) ========== */
+.sell-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+.sell-tag.sold-well {
+  background: var(--color-down-soft);
+  color: var(--color-down);
+}
+
+.sell-tag.sold-early {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  50% { box-shadow: 0 0 8px 2px rgba(30,64,175,0.1); }
+}
+
+/* ========== Trade Timeline ========== */
+.timeline {
+  position: relative;
+  padding-left: 24px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+  border-radius: 1px;
+}
+
+.timeline-item {
+  position: relative;
+  padding: var(--spacing-md) 0;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: -20px;
+  top: 14px;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--border);
+  background: var(--bg-card);
+}
+
+.timeline-dot.buy { border-color: var(--color-down); background: var(--color-down-soft); }
+.timeline-dot.sell { border-color: var(--color-up); background: var(--color-up-soft); }
+
+.timeline-date {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  margin-bottom: 4px;
+}
+
+.timeline-content {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.timeline-content strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.timeline-pnl {
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  margin-top: 4px;
+}
+
+/* ========== Review Notes ========== */
+.note-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  border: 1px solid var(--border);
+  margin-bottom: var(--spacing-md);
+  transition: all var(--transition-normal);
+  cursor: pointer;
+}
+
+.note-card:active {
+  transform: scale(0.98);
+}
+
+.note-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-sm);
+}
+
+.note-date {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.note-stock-tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.note-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.note-excerpt {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.note-tags {
+  display: flex;
+  gap: 4px;
+  margin-top: var(--spacing-sm);
+}
+
+.error-tag {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: #FEF2F2;
+  color: #DC2626;
+  font-weight: 500;
+}
+
+/* ========== FAB (Floating Action Button) ========== */
+.fab {
+  position: fixed;
+  bottom: 80px;
+  right: calc(50% - 215px + 16px);
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  background: var(--bg-fab);
+  color: var(--text-on-fab);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-fab);
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  z-index: var(--z-fab);
+}
+
+.fab:active {
+  transform: scale(0.88);
+}
+
+.fab:hover {
+  box-shadow: 0 6px 20px rgba(30,64,175,0.4);
+}
+
+.fab svg {
+  width: 22px;
+  height: 22px;
+  stroke: var(--text-on-fab);
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* ========== Search Bar ========== */
+.search-bar {
+  display: flex;
+  align-items: center;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid var(--border);
+  margin-bottom: var(--spacing-lg);
+  gap: var(--spacing-sm);
+  transition: border-color var(--transition-fast);
+}
+
+.search-bar:focus-within {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+}
+
+.search-icon {
+  width: 18px;
+  height: 18px;
+  stroke: var(--text-muted);
+  fill: none;
+  stroke-width: 1.8;
+}
+
+.search-input {
+  flex: 1;
+  border: none;
+  background: none;
+  font-size: 14px;
+  color: var(--text-primary);
+  outline: none;
+  font-family: var(--font-body), var(--font-cn);
+}
+
+.search-input::placeholder { color: var(--text-muted); }
+
+/* ========== Modal / Overlay ========== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15,23,42,0.4);
+  backdrop-filter: blur(4px);
+  z-index: var(--z-modal);
+  animation: fadeIn var(--transition-normal);
+}
+
+.modal-overlay.active { display: flex; align-items: flex-end; justify-content: center; }
+
+.modal-content {
+  max-width: 430px;
+  width: 100%;
+  background: var(--bg-card);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding: var(--spacing-2xl);
+  max-height: 80vh;
+  overflow-y: auto;
+  animation: slideUp var(--transition-normal);
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.modal-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  margin: 0 auto var(--spacing-xl);
+}
+
+.modal-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-xl);
+}
+
+/* ========== Form ========== */
+.form-group {
+  margin-bottom: var(--spacing-lg);
+}
+
+.form-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  display: block;
+}
+
+.form-input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  font-size: 14px;
+  color: var(--text-primary);
+  outline: none;
+  transition: all var(--transition-fast);
+  font-family: var(--font-body), var(--font-cn);
+}
+
+.form-input:focus {
+  border-color: var(--border-focus);
+  background: var(--bg-card);
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+}
+
+.form-select {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  font-size: 14px;
+  color: var(--text-primary);
+  appearance: none;
+  outline: none;
+  font-family: var(--font-body), var(--font-cn);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-md);
+}
+
+.form-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  border: none;
+  width: 100%;
+}
+
+.form-btn.primary {
+  background: var(--color-primary);
+  color: var(--text-on-primary);
+}
+
+.form-btn.primary:active {
+  background: var(--color-primary-light);
+  transform: scale(0.97);
+}
+
+.form-btn.secondary {
+  background: var(--bg-input);
+  color: var(--text-secondary);
+}
+
+.form-btn.secondary:active {
+  transform: scale(0.97);
+}
+
+/* ========== Empty State ========== */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-3xl) var(--spacing-xl);
+  text-align: center;
+}
+
+.empty-icon {
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--spacing-lg);
+  opacity: 0.4;
+}
+
+.empty-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.empty-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+/* ========== Trend Line (Mini SVG Chart) ========== */
+.mini-chart {
+  width: 60px;
+  height: 24px;
+  margin-top: 4px;
+}
+
+.mini-chart svg {
+  width: 60px;
+  height: 24px;
+}
+
+/* ========== Pulse Animation ========== */
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+.pulse { animation: pulse 2s ease-in-out infinite; }
+
+/* ========== Skeleton Loading ========== */
+.skeleton {
+  background: var(--bg-skeleton);
+  border-radius: var(--radius-md);
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+/* ========== Responsive ========== */
+@media (max-width: 430px) {
+  .fab { right: 16px; }
+}
+
+@media (min-width: 431px) {
+  .app-shell {
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    box-shadow: 0 0 40px rgba(15,23,42,0.08);
+  }
+}
+
+/* ========== Mini Trend Chart in stat card ========== */
+.trend-line {
+  width: 80px;
+  height: 28px;
+  margin-top: 4px;
+}
+
+/* ========== Chip Filter ========== */
+.chip-group {
+  display: flex;
+  gap: 6px;
+  margin-bottom: var(--spacing-md);
+  flex-wrap: wrap;
+}
+
+.chip {
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chip.active {
+  background: var(--color-primary);
+  color: var(--text-on-primary);
+  border-color: var(--color-primary);
+}
+
+.chip:active { transform: scale(0.94); }
+
+/* ========== Fun Elements ========== */
+.fun-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.fun-badge.fire { background: #FEF3C7; color: #D97706; }
+.fun-badge.snow { background: #E0F2FE; color: #0284C7; }
+.fun-badge.steady { background: #F0FDF4; color: #16A34A; }
+
+/* ========== T+N Progress Bar ========== */
+.tn-progress {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.tn-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.tn-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: background var(--transition-fast);
+}
+
+.tn-dot.done-up { background: var(--color-down); }
+.tn-dot.done-down { background: var(--color-up); }
+.tn-dot.pending { background: var(--color-warning); animation: pulse 2s ease-in-out infinite; }
+
+.tn-label {
+  font-size: 9px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.tn-line {
+  width: 16px;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ========== Horizontal scroll cards ========== */
+.scroll-row {
+  display: flex;
+  gap: var(--spacing-md);
+  overflow-x: auto;
+  padding-bottom: var(--spacing-sm);
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.scroll-row::-webkit-scrollbar { display: none; }
+
+.scroll-card {
+  min-width: 140px;
+  scroll-snap-align: start;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md);
+  border: 1px solid var(--border);
+}
+
+.scroll-card-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.scroll-card-value {
+  font-size: 16px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+
+/* ========== Win Rate Ring ========== */
+.winrate-ring {
+  width: 120px;
+  height: 120px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.winrate-ring svg {
+  width: 120px;
+  height: 120px;
+  transform: rotate(-90deg);
+}
+
+.winrate-center {
+  position: absolute;
+  text-align: center;
+}
+
+.winrate-percent {
+  font-size: 24px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.winrate-label {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* ========== Inline toast ========== */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100px);
+  max-width: 380px;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md) var(--spacing-xl);
+  box-shadow: var(--shadow-xl);
+  z-index: var(--z-toast);
+  font-size: 14px;
+  color: var(--text-primary);
+  transition: transform var(--transition-slow);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+}
+
+.toast-icon {
+  width: 20px;
+  height: 20px;
+}
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <div class="pages-wrapper" id="pagesWrapper">
+
+    <!-- ======== PAGE 1: 仪表盘 ======== -->
+    <div class="page active" id="pageDashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">StockReview</div>
+          <div class="page-subtitle">2026-07-22 · 周三</div>
+        </div>
+        <div class="header-actions">
+          <div class="header-btn" onclick="showToast('数据已同步')">
+            <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M21 21v-5h-5"/></svg>
+          </div>
+          <div class="header-btn" onclick="openModal()">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stat Cards Grid -->
+      <div class="stats-grid">
+        <div class="stat-card card-asset">
+          <div class="stat-icon icon-blue">
+            <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div class="stat-label">总资产</div>
+          <div class="stat-value">¥128.4万</div>
+          <div class="trend-line">
+            <svg viewBox="0 0 80 28">
+              <polyline fill="none" stroke="#3B82F6" stroke-width="2" points="0,20 10,18 20,16 30,14 40,15 50,12 60,10 70,8 80,6" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline fill="rgba(59,130,246,0.1)" stroke="none" points="0,20 10,18 20,16 30,14 40,15 50,12 60,10 70,8 80,6 80,28 0,28"/>
+            </svg>
+          </div>
+        </div>
+        <div class="stat-card card-today">
+          <div class="stat-icon icon-red">
+            <svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          </div>
+          <div class="stat-label">今日盈亏</div>
+          <div class="stat-value" style="color:var(--text-up)">+¥3,280</div>
+          <div class="stat-change up">+2.56%</div>
+        </div>
+        <div class="stat-card card-winrate">
+          <div class="stat-icon icon-green">
+            <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div class="stat-label">累计胜率</div>
+          <div class="stat-value">67.3%</div>
+          <div class="stat-change up">↑3.2%</div>
+        </div>
+        <div class="stat-card card-tracking">
+          <div class="stat-icon icon-cyan">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="stat-label">跟踪中</div>
+          <div class="stat-value">12只</div>
+          <div class="stat-change neutral" style="color:var(--color-accent);background:var(--color-accent-soft)">3池</div>
+        </div>
+      </div>
+
+      <!-- Strategy Win Rate Chart -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">策略 × T+N 胜率对比</div>
+          <div class="chart-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--color-primary)"></div>龙头池</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--color-accent)"></div>漏斗池</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--color-warning)"></div>自选池</div>
+          </div>
+        </div>
+        <div class="chart-body">
+          <!-- T+1 -->
+          <div class="bar-group">
+            <div class="bar-value">78%</div>
+            <div class="bar-stack">
+              <div class="bar" style="height:78px;background:var(--color-primary)"></div>
+              <div class="bar" style="height:62px;background:var(--color-accent)"></div>
+              <div class="bar" style="height:45px;background:var(--color-warning)"></div>
+            </div>
+            <div class="bar-label">T+1</div>
+          </div>
+          <!-- T+3 -->
+          <div class="bar-group">
+            <div class="bar-value">72%</div>
+            <div class="bar-stack">
+              <div class="bar" style="height:72px;background:var(--color-primary)"></div>
+              <div class="bar" style="height:58px;background:var(--color-accent)"></div>
+              <div class="bar" style="height:38px;background:var(--color-warning)"></div>
+            </div>
+            <div class="bar-label">T+3</div>
+          </div>
+          <!-- T+7 -->
+          <div class="bar-group">
+            <div class="bar-value">65%</div>
+            <div class="bar-stack">
+              <div class="bar" style="height:65px;background:var(--color-primary)"></div>
+              <div class="bar" style="height:52px;background:var(--color-accent)"></div>
+              <div class="bar" style="height:32px;background:var(--color-warning)"></div>
+            </div>
+            <div class="bar-label">T+7</div>
+          </div>
+          <!-- T+30 -->
+          <div class="bar-group">
+            <div class="bar-value">53%</div>
+            <div class="bar-stack">
+              <div class="bar" style="height:53px;background:var(--color-primary)"></div>
+              <div class="bar" style="height:41px;background:var(--color-accent)"></div>
+              <div class="bar" style="height:24px;background:var(--color-warning)"></div>
+            </div>
+            <div class="bar-label">T+30</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ranking Cards -->
+      <div class="rank-list">
+        <div class="rank-card">
+          <div class="section-header" style="margin-bottom:8px">
+            <div class="section-title" style="font-size:14px">🔥 Top 5</div>
+          </div>
+          <div class="rank-item">
+            <div class="rank-num top1">1</div>
+            <div class="rank-name">中远海控</div>
+            <div class="rank-return up">+18.7%</div>
+          </div>
+          <div class="rank-item">
+            <div class="rank-num top2">2</div>
+            <div class="rank-name">紫金矿业</div>
+            <div class="rank-return up">+12.4%</div>
+          </div>
+          <div class="rank-item">
+            <div class="rank-num">3</div>
+            <div class="rank-name">宁德时代</div>
+            <div class="rank-return up">+8.9%</div>
+          </div>
+          <div class="rank-item">
+            <div class="rank-num">4</div>
+            <div class="rank-name">比亚迪</div>
+            <div class="rank-return up">+6.2%</div>
+          </div>
+          <div class="rank-item">
+            <div class="rank-num">5</div>
+            <div class="rank-name">招商银行</div>
+            <div class="rank-return up">+4.8%</div>
+          </div>
+        </div>
+        <div class="rank-card">
+          <div class="section-header" style="margin-bottom:8px">
+            <div class="section-title" style="font-size:14px">❄️ Bottom 5</div>
+          </div>
+          <div class="rank-item">
+            <div class="rank-num top1" style="background:#FEE2E2;color:#DC2626">1</div>
+            <div class="rank-name">隆基绿能</div>
+            <div class="rank-return down">-15.3%</div>
+          </div>
+          <div class="rank-item">
+            <div class="rank-num top2" style="background:#FEE2E2;color:#DC2626">2</div>
+            <div class="rank-name">中国中免</div>
+            <div class="rank-return down">-11.2%</div>
+          </div>
+          <div class="rank-item">
+            <div class="rank-num">3</div>
+            <div class="rank-name">恒瑞医药</div>
+            <div class="rank-return down">-7.6%</div>
+          </div>
+          <div class="rank-item">
+            <div class="rank-num">4</div>
+            <div class="rank-name">格力电器</div>
+            <div class="rank-return down">-5.1%</div>
+          </div>
+          <div class="rank-item">
+            <div class="rank-num">5</div>
+            <div class="rank-name">万科A</div>
+            <div class="rank-return down">-3.4%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Monthly Trend -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">月度收益趋势</div>
+        </div>
+        <div style="height:140px;position:relative">
+          <svg viewBox="0 0 360 140" style="width:100%;height:100%">
+            <!-- Grid -->
+            <line x1="0" y1="70" x2="360" y2="70" stroke="#E2E8F0" stroke-width="1"/>
+            <line x1="0" y1="35" x2="360" y2="35" stroke="#F1F5F9" stroke-width="0.5"/>
+            <line x1="0" y1="105" x2="360" y2="105" stroke="#F1F5F9" stroke-width="0.5"/>
+            <!-- Area -->
+            <path d="M0,90 L60,65 L120,78 L180,42 L240,55 L300,38 L360,48 L360,140 L0,140" fill="rgba(30,64,175,0.08)" stroke="none"/>
+            <!-- Line -->
+            <polyline fill="none" stroke="#1E40AF" stroke-width="2.5" points="0,90 60,65 120,78 180,42 240,55 300,38 360,48" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Dots -->
+            <circle cx="0" cy="90" r="3" fill="#1E40AF"/>
+            <circle cx="60" cy="65" r="3" fill="#1E40AF"/>
+            <circle cx="120" cy="78" r="3" fill="#1E40AF"/>
+            <circle cx="180" cy="42" r="4" fill="#1E40AF" stroke="#DBEAFE" stroke-width="2"/>
+            <circle cx="240" cy="55" r="3" fill="#1E40AF"/>
+            <circle cx="300" cy="38" r="3" fill="#1E40AF"/>
+            <circle cx="360" cy="48" r="3" fill="#1E40AF"/>
+            <!-- Labels -->
+            <text x="0" y="130" font-size="10" fill="#94A3B8" font-family="monospace">1月</text>
+            <text x="60" y="130" font-size="10" fill="#94A3B8" font-family="monospace">2月</text>
+            <text x="120" y="130" font-size="10" fill="#94A3B8" font-family="monospace">3月</text>
+            <text x="180" y="130" font-size="10" fill="#94A3B8" font-family="monospace">4月</text>
+            <text x="240" y="130" font-size="10" fill="#94A3B8" font-family="monospace">5月</text>
+            <text x="300" y="130" font-size="10" fill="#94A3B8" font-family="monospace">6月</text>
+            <text x="360" y="130" font-size="10" fill="#94A3B8" font-family="monospace">7月</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Signal Analysis -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">四维信号有效率</div>
+        </div>
+        <div style="display:flex;gap:16px;align-items:center">
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+              <div style="width:8px;height:8px;border-radius:50%;background:#2563EB"></div>
+              <span style="font-size:13px;color:var(--text-secondary)">趋势信号</span>
+              <span style="font-size:13px;font-weight:700;font-family:var(--font-mono);color:var(--text-primary);margin-left:auto">78.2%</span>
+            </div>
+            <div style="height:6px;background:var(--bg-input);border-radius:3px;overflow:hidden;margin-bottom:16px">
+              <div style="height:100%;width:78.2%;background:#2563EB;border-radius:3px;transition:width 1s ease"></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+              <div style="width:8px;height:8px;border-radius:50%;background:#D97706"></div>
+              <span style="font-size:13px;color:var(--text-secondary)">资金信号</span>
+              <span style="font-size:13px;font-weight:700;font-family:var(--font-mono);color:var(--text-primary);margin-left:auto">65.4%</span>
+            </div>
+            <div style="height:6px;background:var(--bg-input);border-radius:3px;overflow:hidden;margin-bottom:16px">
+              <div style="height:100%;width:65.4%;background:#D97706;border-radius:3px;transition:width 1s ease"></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+              <div style="width:8px;height:8px;border-radius:50%;background:#0284C7"></div>
+              <span style="font-size:13px;color:var(--text-secondary)">板块信号</span>
+              <span style="font-size:13px;font-weight:700;font-family:var(--font-mono);color:var(--text-primary);margin-left:auto">52.8%</span>
+            </div>
+            <div style="height:6px;background:var(--bg-input);border-radius:3px;overflow:hidden;margin-bottom:16px">
+              <div style="height:100%;width:52.8%;background:#0284C7;border-radius:3px;transition:width 1s ease"></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="width:8px;height:8px;border-radius:50%;background:#DB2777"></div>
+              <span style="font-size:13px;color:var(--text-secondary)">题材信号</span>
+              <span style="font-size:13px;font-weight:700;font-family:var(--font-mono);color:var(--text-primary);margin-left:auto">41.3%</span>
+            </div>
+            <div style="height:6px;background:var(--bg-input);border-radius:3px;overflow:hidden">
+              <div style="height:100%;width:41.3%;background:#DB2777;border-radius:3px;transition:width 1s ease"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== PAGE 2: 股票池 ======== -->
+    <div class="page" id="pagePool">
+      <div class="page-header">
+        <div>
+          <div class="page-title">股票池</div>
+          <div class="page-subtitle">预测追踪 · T+N回测验证</div>
+        </div>
+        <div class="header-actions">
+          <div class="header-btn" onclick="openModal()">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="search-bar">
+        <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-input" type="text" placeholder="搜索股票代码或名称...">
+      </div>
+
+      <!-- Pool Tabs -->
+      <div class="tab-bar" id="poolTabs">
+        <div class="tab-item active" data-tab="leader" onclick="switchPoolTab(this)">
+          龙头<span class="tab-count">5</span>
+        </div>
+        <div class="tab-item" data-tab="funnel" onclick="switchPoolTab(this)">
+          漏斗<span class="tab-count">4</span>
+        </div>
+        <div class="tab-item" data-tab="watch" onclick="switchPoolTab(this)">
+          自选<span class="tab-count">3</span>
+        </div>
+      </div>
+
+      <!-- Pool Content: Leader -->
+      <div class="pool-content active" id="poolLeader">
+        <div class="stock-table">
+          <div class="stock-row" onclick="showToast('查看中远海控详情')">
+            <div class="stock-info">
+              <div class="stock-name-row">
+                <span class="stock-name">中远海控</span>
+                <span class="stock-code">601919</span>
+                <span class="fun-badge fire">🔥 热门</span>
+              </div>
+              <div class="stock-tags">
+                <span class="tag tag-trend">趋势↑</span>
+                <span class="tag tag-money">资金涌入</span>
+                <span class="tag tag-confidence">信心 ★★★★★</span>
+              </div>
+            </div>
+            <div class="stock-prices">
+              <div class="stock-current up">16.82</div>
+              <div class="stock-change up">+3.28%</div>
+            </div>
+            <div class="stock-hits">
+              <div class="hit-badge hit">🎯</div>
+              <div class="hit-label">命中</div>
+            </div>
+          </div>
+
+          <div class="stock-row">
+            <div class="stock-info">
+              <div class="stock-name-row">
+                <span class="stock-name">紫金矿业</span>
+                <span class="stock-code">601899</span>
+              </div>
+              <div class="stock-tags">
+                <span class="tag tag-sector">有色金属</span>
+                <span class="tag tag-money">主力加仓</span>
+                <span class="tag tag-confidence">信心 ★★★★</span>
+              </div>
+            </div>
+            <div class="stock-prices">
+              <div class="stock-current up">18.45</div>
+              <div class="stock-change up">+2.14%</div>
+            </div>
+            <div class="stock-hits">
+              <div class="hit-badge hit">🎯</div>
+              <div class="hit-label">命中</div>
+            </div>
+          </div>
+
+          <div class="stock-row">
+            <div class="stock-info">
+              <div class="stock-name-row">
+                <span class="stock-name">宁德时代</span>
+                <span class="stock-code">601507</span>
+              </div>
+              <div class="stock-tags">
+                <span class="tag tag-theme">新能源</span>
+                <span class="tag tag-confidence">信心 ★★★</span>
+              </div>
+            </div>
+            <div class="stock-prices">
+              <div class="stock-current down">201.30</div>
+              <div class="stock-change down">-1.06%</div>
+            </div>
+            <div class="stock-hits">
+              <div class="hit-badge miss">❌</div>
+              <div class="hit-label">未命中</div>
+            </div>
+          </div>
+
+          <div class="stock-row">
+            <div class="stock-info">
+              <div class="stock-name-row">
+                <span class="stock-name">比亚迪</span>
+                <span class="stock-code">601591</span>
+              </div>
+              <div class="stock-tags">
+                <span class="tag tag-trend">趋势→</span>
+                <span class="tag tag-confidence">信心 ★★★</span>
+              </div>
+            </div>
+            <div class="stock-prices">
+              <div class="stock-current neutral">286.50</div>
+              <div class="stock-change neutral">+0.12%</div>
+            </div>
+            <div class="stock-hits">
+              <div class="hit-badge pending">⏳</div>
+              <div class="hit-label">待定</div>
+            </div>
+          </div>
+
+          <div class="stock-row">
+            <div class="stock-info">
+              <div class="stock-name-row">
+                <span class="stock-name">招商银行</span>
+                <span class="stock-code">600036</span>
+              </div>
+              <div class="stock-tags">
+                <span class="tag tag-sector">银行</span>
+                <span class="tag tag-confidence">信心 ★★★★</span>
+              </div>
+            </div>
+            <div class="stock-prices">
+              <div class="stock-current up">38.72</div>
+              <div class="stock-change up">+1.84%</div>
+            </div>
+            <div class="stock-hits">
+              <div class="hit-badge hit">🎯</div>
+              <div class="hit-label">命中</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pool Content: Funnel -->
+      <div class="pool-content" id="poolFunnel" style="display:none">
+        <div class="stock-table">
+          <div class="stock-row">
+            <div class="stock-info">
+              <div class="stock-name-row">
+                <span class="stock-name">长江电力</span>
+                <span class="stock-code">600900</span>
+                <span class="fun-badge steady">稳</span>
+              </div>
+              <div class="stock-tags">
+                <span class="tag tag-sector">电力</span>
+                <span class="tag tag-money">机构持仓↑</span>
+              </div>
+            </div>
+            <div class="stock-prices">
+              <div class="stock-current up">29.15</div>
+              <div class="stock-change up">+0.86%</div>
+            </div>
+            <div class="stock-hits">
+              <div class="hit-badge hit">🎯</div>
+              <div class="hit-label">命中</div>
+            </div>
+          </div>
+
+          <div class="stock-row">
+            <div class="stock-info">
+              <div class="stock-name-row">
+                <span class="stock-name">中国神华</span>
+                <span class="stock-code">601088</span>
+              </div>
+              <div class="stock-tags">
+                <span class="tag tag-sector">煤炭</span>
+                <span class="tag tag-trend">趋势↑</span>
+              </div>
+            </div>
+            <div class="stock-prices">
+              <div class="stock-current up">36.80</div>
+              <div class="stock-change up">+1.42%</div>
+            </div>
+            <div class="stock-hits">
+              <div class="hit-badge hit">🎯</div>
+              <div class="hit-label">命中</div>
+            </div>
+          </div>
+
+          <div class="stock-row">
+            <div class="stock-info">
+              <div class="stock-name-row">
+                <span class="stock-name">三一重工</span>
+                <span class="stock-code">600031</span>
+              </div>
+              <div class="stock-tags">
+                <span class="tag tag-theme">工程机械</span>
+              </div>
+            </div>
+            <div class="stock-prices">
+              <div class="stock-current down">16.20</div>
+              <div class="stock-change down">-2.15%</div>
+            </div>
+            <div class="stock-hits">
+              <div class="hit-badge miss">❌</div>
+              <div class="hit-label">未命中</div>
+            </div>
+          </div>
+
+          <div class="stock-row">
+            <div class="stock-info">
+              <div class="stock-name-row">
+                <span class="stock-name">海螺水泥</span>
+                <span class="stock-code">600585</span>
+              </div>
+              <div class="stock-tags">
+                <span class="tag tag-sector">建材</span>
+              </div>
+            </div>
+            <div class="stock-prices">
+              <div class="stock-current neutral">24.30</div>
+              <div class="stock-change neutral">+0.08%</div>
+            </div>
+            <div class="stock-hits">
+              <div class="hit-badge pending">⏳</div>
+              <div class="hit-label">待定</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pool Content: Watch -->
+      <div class="pool-content" id="poolWatch" style="display:none">
+        <div class="stock-table">
+          <div class="stock-row">
+            <div class="stock-info">
+              <div class="stock-name-row">
+                <span class="stock-name">贵州茅台</span>
+                <span class="stock-code">600519</span>
+              </div>
+              <div class="stock-tags">
+                <span class="tag tag-sector">白酒</span>
+              </div>
+            </div>
+            <div class="stock-prices">
+              <div class="stock-current neutral">1685.00</div>
+              <div class="stock-change neutral">-0.12%</div>
+            </div>
+            <div class="stock-hits">
+              <div class="hit-badge pending">⏳</div>
+              <div class="hit-label">观察</div>
+            </div>
+          </div>
+
+          <div class="stock-row">
+            <div class="stock-info">
+              <div class="stock-name-row">
+                <span class="stock-name">五粮液</span>
+                <span class="stock-code">601336</span>
+              </div>
+              <div class="stock-tags">
+                <span class="tag tag-sector">白酒</span>
+              </div>
+            </div>
+            <div class="stock-prices">
+              <div class="stock-current down">142.80</div>
+              <div class="stock-change down">-1.32%</div>
+            </div>
+            <div class="stock-hits">
+              <div class="hit-badge pending">⏳</div>
+              <div class="hit-label">观察</div>
+            </div>
+          </div>
+
+          <div class="stock-row">
+            <div class="stock-info">
+              <div class="stock-name-row">
+                <span class="stock-name">工商银行</span>
+                <span class="stock-code">601398</span>
+              </div>
+              <div class="stock-tags">
+                <span class="tag tag-sector">银行</span>
+              </div>
+            </div>
+            <div class="stock-prices">
+              <div class="stock-current up">5.82</div>
+              <div class="stock-change up">+0.34%</div>
+            </div>
+            <div class="stock-hits">
+              <div class="hit-badge pending">⏳</div>
+              <div class="hit-label">观察</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== PAGE 3: 持仓 ======== -->
+    <div class="page" id="pageHold">
+      <div class="page-header">
+        <div>
+          <div class="page-title">持仓管理</div>
+          <div class="page-subtitle">实时跟踪 · 清仓复盘</div>
+        </div>
+        <div class="header-actions">
+          <div class="header-btn" onclick="openModal()">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Holding Stats -->
+      <div class="stats-grid">
+        <div class="stat-card card-asset">
+          <div class="stat-icon icon-blue">
+            <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div class="stat-label">总市值</div>
+          <div class="stat-value">¥85.6万</div>
+        </div>
+        <div class="stat-card card-today">
+          <div class="stat-icon icon-red">
+            <svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          </div>
+          <div class="stat-label">浮盈/浮亏</div>
+          <div class="stat-value" style="color:var(--text-up)">+¥5,620</div>
+          <div class="stat-change up">+6.54%</div>
+        </div>
+        <div class="stat-card card-winrate">
+          <div class="stat-icon icon-green">
+            <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div class="stat-label">已实现盈亏</div>
+          <div class="stat-value" style="color:var(--text-up)">+¥12.8万</div>
+        </div>
+        <div class="stat-card card-tracking">
+          <div class="stat-icon icon-cyan">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="stat-label">年化收益率</div>
+          <div class="stat-value">32.7%</div>
+        </div>
+      </div>
+
+      <!-- Holding Tabs -->
+      <div class="tab-bar" id="holdTabs">
+        <div class="tab-item active" data-tab="current" onclick="switchHoldTab(this)">
+          当前持仓
+        </div>
+        <div class="tab-item" data-tab="trades" onclick="switchHoldTab(this)">
+          交易流水
+        </div>
+        <div class="tab-item" data-tab="closed" onclick="switchHoldTab(this)">
+          清仓复盘
+        </div>
+      </div>
+
+      <!-- Current Holdings -->
+      <div class="hold-content active" id="holdCurrent">
+        <div class="holding-card">
+          <div class="holding-top">
+            <div class="holding-stock">
+              <div class="holding-stock-name">中远海控</div>
+              <div class="holding-stock-code">601919 · 2,000股</div>
+            </div>
+            <div class="holding-pnl">
+              <div class="holding-pnl-value up">+¥3,280</div>
+              <div class="holding-pnl-rate up">+2.56%</div>
+            </div>
+          </div>
+          <div class="holding-details">
+            <div class="holding-detail">
+              <div class="holding-detail-label">成本价</div>
+              <div class="holding-detail-value">16.42</div>
+            </div>
+            <div class="holding-detail">
+              <div class="holding-detail-label">现价</div>
+              <div class="holding-detail-value" style="color:var(--text-up)">16.82</div>
+            </div>
+            <div class="holding-detail">
+              <div class="holding-detail-label">市值</div>
+              <div class="holding-detail-value">¥3.36万</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="holding-card">
+          <div class="holding-top">
+            <div class="holding-stock">
+              <div class="holding-stock-name">紫金矿业</div>
+              <div class="holding-stock-code">601899 · 3,000股</div>
+            </div>
+            <div class="holding-pnl">
+              <div class="holding-pnl-value up">+¥2,340</div>
+              <div class="holding-pnl-rate up">+4.22%</div>
+            </div>
+          </div>
+          <div class="holding-details">
+            <div class="holding-detail">
+              <div class="holding-detail-label">成本价</div>
+              <div class="holding-detail-value">18.05</div>
+            </div>
+            <div class="holding-detail">
+              <div class="holding-detail-label">现价</div>
+              <div class="holding-detail-value" style="color:var(--text-up)">18.45</div>
+            </div>
+            <div class="holding-detail">
+              <div class="holding-detail-label">市值</div>
+              <div class="holding-detail-value">¥5.54万</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="holding-card">
+          <div class="holding-top">
+            <div class="holding-stock">
+              <div class="holding-stock-name">招商银行</div>
+              <div class="holding-stock-code">600036 · 1,000股</div>
+            </div>
+            <div class="holding-pnl">
+              <div class="holding-pnl-value down">-¥860</div>
+              <div class="holding-pnl-rate down">-2.19%</div>
+            </div>
+          </div>
+          <div class="holding-details">
+            <div class="holding-detail">
+              <div class="holding-detail-label">成本价</div>
+              <div class="holding-detail-value">39.58</div>
+            </div>
+            <div class="holding-detail">
+              <div class="holding-detail-label">现价</div>
+              <div class="holding-detail-value" style="color:var(--text-down)">38.72</div>
+            </div>
+            <div class="holding-detail">
+              <div class="holding-detail-label">市值</div>
+              <div class="holding-detail-value">¥3.87万</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trade Timeline -->
+      <div class="hold-content" id="holdTrades" style="display:none">
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot buy"></div>
+            <div class="timeline-date">2026-07-22</div>
+            <div class="timeline-content"><strong>买入</strong> 中远海控 601919 · 500股 · ¥16.82</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot sell"></div>
+            <div class="timeline-date">2026-07-21</div>
+            <div class="timeline-content"><strong>卖出</strong> 隆基绿能 601012 · 全部 · ¥22.10</div>
+            <div class="timeline-pnl" style="color:var(--text-down)">已实现亏损 -¥3,420 (-15.3%)</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot buy"></div>
+            <div class="timeline-date">2026-07-18</div>
+            <div class="timeline-content"><strong>买入</strong> 招商银行 600036 · 1,000股 · ¥39.58</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot buy"></div>
+            <div class="timeline-date">2026-07-15</div>
+            <div class="timeline-content"><strong>买入</strong> 紫金矿业 601899 · 3,000股 · ¥18.05</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot buy"></div>
+            <div class="timeline-date">2026-07-10</div>
+            <div class="timeline-content"><strong>买入</strong> 中远海控 601919 · 1,500股 · ¥16.40</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Closed Review -->
+      <div class="hold-content" id="holdClosed" style="display:none">
+        <div class="holding-card" style="border-left:3px solid var(--color-down)">
+          <div class="holding-top">
+            <div class="holding-stock">
+              <div class="holding-stock-name">隆基绿能</div>
+              <div class="holding-stock-code">601012 · 已清仓</div>
+            </div>
+            <div>
+              <span class="sell-tag sold-well">✅ 卖对了</span>
+            </div>
+          </div>
+          <div class="holding-details">
+            <div class="holding-detail">
+              <div class="holding-detail-label">清仓价</div>
+              <div class="holding-detail-value">¥22.10</div>
+            </div>
+            <div class="holding-detail">
+              <div class="holding-detail-label">现价</div>
+              <div class="holding-detail-value" style="color:var(--text-down)">¥18.70</div>
+            </div>
+            <div class="holding-detail">
+              <div class="holding-detail-label">卖后跌幅</div>
+              <div class="holding-detail-value" style="color:var(--text-down)">-15.3%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="holding-card" style="border-left:3px solid var(--color-warning)">
+          <div class="holding-top">
+            <div class="holding-stock">
+              <div class="holding-stock-name">中国中免</div>
+              <div class="holding-stock-code">601888 · 已清仓</div>
+            </div>
+            <div>
+              <span class="sell-tag sold-early">⚠️ 卖飞了</span>
+            </div>
+          </div>
+          <div class="holding-details">
+            <div class="holding-detail">
+              <div class="holding-detail-label">清仓价</div>
+              <div class="holding-detail-value">¥68.50</div>
+            </div>
+            <div class="holding-detail">
+              <div class="holding-detail-label">现价</div>
+              <div class="holding-detail-value" style="color:var(--text-up)">¥75.20</div>
+            </div>
+            <div class="holding-detail">
+              <div class="holding-detail-label">卖后涨幅</div>
+              <div class="holding-detail-value" style="color:var(--text-up)">+9.78%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== PAGE 4: 复盘 ======== -->
+    <div class="page" id="pageReview">
+      <div class="page-header">
+        <div>
+          <div class="page-title">复盘笔记</div>
+          <div class="page-subtitle">记录每一次决策的心路历程</div>
+        </div>
+      </div>
+
+      <div class="search-bar">
+        <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-input" type="text" placeholder="搜索复盘笔记...">
+      </div>
+
+      <div class="chip-group">
+        <div class="chip active" onclick="toggleChip(this)">全部</div>
+        <div class="chip" onclick="toggleChip(this)">追高</div>
+        <div class="chip" onclick="toggleChip(this)">恐慌卖出</div>
+        <div class="chip" onclick="toggleChip(this)">选股偏差</div>
+        <div class="chip" onclick="toggleChip(this)">时机错误</div>
+      </div>
+
+      <div class="note-card" onclick="showToast('查看笔记详情')">
+        <div class="note-header">
+          <div class="note-date">2026-07-21</div>
+          <div class="note-stock-tag">隆基绿能 601012</div>
+        </div>
+        <div class="note-title">为什么在隆基绿能上亏损15%？</div>
+        <div class="note-excerpt">追高买入是最大的错误。当天看到板块异动就冲动入场，没有等待回踩确认。资金信号虽然亮了，但板块整体还在下行通道...</div>
+        <div class="note-tags">
+          <span class="error-tag">追高</span>
+          <span class="error-tag">时机错误</span>
+        </div>
+      </div>
+
+      <div class="note-card">
+        <div class="note-header">
+          <div class="note-date">2026-07-18</div>
+          <div class="note-stock-tag">中远海控 601919</div>
+        </div>
+        <div class="note-title">龙头池预判复盘：航运周期启动</div>
+        <div class="note-excerpt">龙头策略v5.0判断航运进入上行周期。中远海控入选龙头池后T+1即上涨3%，趋势信号和资金信号共振。这次节奏踩对了...</div>
+        <div class="note-tags">
+          <span class="error-tag" style="background:#DCFCE7;color:#16A34A">节奏正确</span>
+          <span class="error-tag" style="background:#DCFCE7;color:#16A34A">信号共振</span>
+        </div>
+      </div>
+
+      <div class="note-card">
+        <div class="note-header">
+          <div class="note-date">2026-07-15</div>
+          <div class="note-stock-tag">每日复盘</div>
+        </div>
+        <div class="note-title">大盘震荡期，控制仓位是关键</div>
+        <div class="note-excerpt">沪深300连续3天窄幅震荡，成交量萎缩。这种行情下不应该重仓追涨，应该维持30%仓位观望。今天管住了手，没有追高...</div>
+        <div class="note-tags">
+          <span class="error-tag" style="background:#DBEAFE;color:#2563EB">仓位控制</span>
+        </div>
+      </div>
+
+      <div class="note-card">
+        <div class="note-header">
+          <div class="note-date">2026-07-10</div>
+          <div class="note-stock-tag">中国中免 601888</div>
+        </div>
+        <div class="note-title">卖飞了中国中免——过早止盈</div>
+        <div class="note-excerpt">盈利8%就止盈了，但之后继续涨到+18%。移动止盈线设得太紧（1.1×成本），应该放宽到1.15×成本。卖出时机判断失误...</div>
+        <div class="note-tags">
+          <span class="error-tag">恐慌卖出</span>
+          <span class="error-tag">止盈过早</span>
+        </div>
+      </div>
+
+      <!-- FAB -->
+      <div class="fab" onclick="openModal()">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" data-page="pageDashboard" onclick="switchPage(this)">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      </div>
+      <span class="nav-label">仪表盘</span>
+    </div>
+    <div class="nav-item" data-page="pagePool" onclick="switchPage(this)">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      </div>
+      <span class="nav-label">股票池</span>
+    </div>
+    <div class="nav-item" data-page="pageHold" onclick="switchPage(this)">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <span class="nav-label">持仓</span>
+    </div>
+    <div class="nav-item" data-page="pageReview" onclick="switchPage(this)">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      </div>
+      <span class="nav-label">复盘</span>
+    </div>
+  </nav>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div class="modal-title">新增股票池记录</div>
+      <div class="form-group">
+        <label class="form-label">股票代码</label>
+        <input class="form-input" type="text" placeholder="如 601919">
+      </div>
+      <div class="form-group">
+        <label class="form-label">股票名称</label>
+        <input class="form-input" type="text" placeholder="如 中远海控">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">预测方向</label>
+          <select class="form-select">
+            <option value="up">看涨 ↑</option>
+            <option value="down">看跌 ↓</option>
+            <option value="shock">震荡 →</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">信心等级</label>
+          <select class="form-select">
+            <option value="5">★★★★★</option>
+            <option value="4">★★★★</option>
+            <option value="3">★★★</option>
+            <option value="2">★★</option>
+            <option value="1">★</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">目标价</label>
+          <input class="form-input" type="number" placeholder="¥">
+        </div>
+        <div class="form-group">
+          <label class="form-label">止损价</label>
+          <input class="form-input" type="number" placeholder="¥">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">入选理由</label>
+        <input class="form-input" type="text" placeholder="简要描述入选逻辑...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">信号标签</label>
+        <div class="chip-group">
+          <div class="chip" onclick="toggleChip(this)">趋势↑</div>
+          <div class="chip" onclick="toggleChip(this)">资金涌入</div>
+          <div class="chip" onclick="toggleChip(this)">板块共振</div>
+          <div class="chip" onclick="toggleChip(this)">题材催化</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">所属池子</label>
+        <div class="tab-bar" style="margin-bottom:0">
+          <div class="tab-item active">龙头池</div>
+          <div class="tab-item">漏斗池</div>
+          <div class="tab-item">自选池</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:24px">
+        <button class="form-btn secondary" onclick="closeModal()">取消</button>
+        <button class="form-btn primary" onclick="closeModal();showToast('✅ 已添加到龙头池')">确认添加</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">
+    <svg class="toast-icon" viewBox="0 0 24 24" style="stroke:#1E40AF;fill:none;stroke-width:2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    <span id="toastText">操作成功</span>
+  </div>
+</div>
+
+<script>
+// Page switching
+function switchPage(el) {
+  const target = el.dataset.page;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(target).classList.add('active');
+  document.getElementById('pagesWrapper').scrollTop = 0;
+}
+
+// Pool tab switching
+function switchPoolTab(el) {
+  const tab = el.dataset.tab;
+  document.querySelectorAll('#poolTabs .tab-item').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.pool-content').forEach(p => p.style.display = 'none');
+  const map = { leader: 'poolLeader', funnel: 'poolFunnel', watch: 'poolWatch' };
+  document.getElementById(map[tab]).style.display = 'block';
+}
+
+// Hold tab switching
+function switchHoldTab(el) {
+  const tab = el.dataset.tab;
+  document.querySelectorAll('#holdTabs .tab-item').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.hold-content').forEach(p => p.style.display = 'none');
+  const map = { current: 'holdCurrent', trades: 'holdTrades', closed: 'holdClosed' };
+  document.getElementById(map[tab]).style.display = 'block';
+}
+
+// Chip toggle
+function toggleChip(el) {
+  el.classList.toggle('active');
+}
+
+// Modal
+function openModal() {
+  document.getElementById('modalOverlay').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('active');
+}
+
+// Toast
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toastText').textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// Animate stat values on load
+document.addEventListener('DOMContentLoaded', () => {
+  // Animate bars
+  document.querySelectorAll('.bar').forEach(bar => {
+    const h = bar.style.height;
+    bar.style.height = '0';
+    setTimeout(() => { bar.style.height = h; }, 300);
+  });
+
+  // Animate progress bars
+  document.querySelectorAll('[style*="width:"][style*="background:#"]').forEach(bar => {
+    const parent = bar.parentElement;
+    if (parent && parent.style.background) {
+      const w = bar.style.width;
+      bar.style.width = '0%';
+      setTimeout(() => { bar.style.width = w; }, 400);
+    }
+  });
+});
+</script>
+
+</body>
+</html>

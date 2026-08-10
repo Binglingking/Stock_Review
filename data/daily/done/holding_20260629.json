@@ -1,0 +1,10 @@
+[
+  {"stock_code": "601138", "stock_name": "工业富联", "action": "buy", "trade_date": "2025-05-15", "price": 75.50, "quantity": 200, "fee": 30.20, "note": "底仓建仓"},
+  {"stock_code": "600584", "stock_name": "长电科技", "action": "buy", "trade_date": "2025-06-10", "price": 85.88, "quantity": 100, "fee": 17.18, "note": "底仓建仓"},
+  {"stock_code": "000880", "stock_name": "潍柴重机", "action": "buy", "trade_date": "2025-07-20", "price": 25.46, "quantity": 200, "fee": 10.18, "note": "底仓建仓"},
+  {"stock_code": "000938", "stock_name": "紫光股份", "action": "buy", "trade_date": "2025-08-05", "price": 27.81, "quantity": 400, "fee": 22.25, "note": "底仓建仓"},
+  {"stock_code": "002156", "stock_name": "通富微电", "action": "buy", "trade_date": "2025-09-12", "price": 63.10, "quantity": 100, "fee": 12.62, "note": "首次建仓"},
+  {"stock_code": "002156", "stock_name": "通富微电", "action": "buy", "trade_date": "2026-06-17", "price": 68.50, "quantity": 100, "fee": 13.70, "note": "加仓100股"},
+  {"stock_code": "600206", "stock_name": "有研新材", "action": "buy", "trade_date": "2026-06-24", "price": 51.76, "quantity": 100, "fee": 10.35, "note": "新建仓，央企磷化铟+7N高纯铟"},
+  {"stock_code": "513130", "stock_name": "恒生科技ETF", "action": "buy", "trade_date": "2025-10-08", "price": 0.639, "quantity": 5400, "fee": 8.63, "note": "ETF底仓"}
+]
